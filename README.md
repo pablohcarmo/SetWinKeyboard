@@ -22,7 +22,7 @@ Responsável por aplicar a configuração desejada no sistema em duas etapas:
 ### 2. `Register-KeyboardTask.ps1` — Automação
 Cria a tarefa agendada **`ConfigureKeyboardLayouts`** no Agendador de Tarefas do Windows para executar o script de limpeza automaticamente:
 - **Quando executa:** no logon do usuário atual e a cada **3 horas**.
-- **Como executa:** em segundo plano (janela oculta), com privilégios elevados e mesmo quando o computador está na bateria.
+- **Como executa:** totalmente em segundo plano via `conhost.exe --headless` (sem abrir ou piscar janela do PowerShell/Terminal), com privilégios elevados e mesmo quando o computador está na bateria.
 - **Compatibilidade automática:** detecta se o PowerShell 7 (`pwsh`) está instalado e, caso não esteja, utiliza automaticamente o Windows PowerShell 5.1 nativo do sistema.
 - **Recriação segura:** se a tarefa já existir, ela é removida e registrada novamente com as configurações atuais.
 

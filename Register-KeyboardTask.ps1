@@ -23,9 +23,22 @@ if ($pwshCommand) {
     $psExecutable = (Get-Command "powershell.exe" -ErrorAction Stop).Source
 }
 
+# Usa conhost.exe em modo headless (subsistema GUI) para evitar que a janela do PowerShell/Terminal pisque na tela
+$conhostCommand = Get-Command "conhost.exe" -ErrorAction SilentlyContinue
+if ($conhostCommand) {
+    $taskExecutable = $conhostCommand.Source
+    $taskArguments = "--headless `"$psExecutable`" -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$scriptPath`""
+} else {
+    $taskExecutable = $psExecutable
+    $taskArguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$scriptPath`""
+}
+
 Write-Host "Criando tarefa agendada: $taskName" -ForegroundColor Cyan
 Write-Host "Script a ser executado: $scriptPath" -ForegroundColor Yellow
 Write-Host "Executável PowerShell: $psExecutable" -ForegroundColor Yellow
+if ($conhostCommand) {
+    Write-Host "Host oculto (headless): $taskExecutable" -ForegroundColor Yellow
+}
 Write-Host "Usuário: $currentUser" -ForegroundColor Yellow
 
 # Verifica se o script existe
@@ -41,10 +54,10 @@ if ($existingTask) {
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false
 }
 
-# Define a ação — executar PowerShell com o script
+# Define a ação — executar PowerShell de forma totalmente oculta (sem abrir janela)
 $action = New-ScheduledTaskAction `
-    -Execute $psExecutable `
-    -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$scriptPath`""
+    -Execute $taskExecutable `
+    -Argument $taskArguments
 
 # Define os gatilhos
 # Gatilho 1: No logon do usuário
